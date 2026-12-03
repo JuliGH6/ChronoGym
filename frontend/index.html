@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoGym — Keenable RL Forge, Pre-RL Injection Gate, Time-Locked Gym &amp; Anti-Cheat Verifier</title>
+  <meta name="description" content="Synthesize time-locked RL datasets and Python evaluators, screen training batches for prompt injections and poisoning before RL, run policy-enforced Keenable gyms, and audit trajectories against dual-era internet states." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">CG</div>
+        <div>
+          <div class="brand-title">ChronoGym</div>
+          <div class="brand-sub">Keenable RL Studio · Curate · Sanitize · Time-Lock · Audit</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="providerBadges" class="status-strip">
+          <span class="badge">Connecting providers…</span>
+        </div>
+        <button id="openHistoryBtn" class="btn btn-sm" type="button">Saved Runs</button>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-sm">OpenAPI Docs</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero-header">
+      <div>
+        <h1>Reinforcement learning on clean, frozen states of the internet.</h1>
+        <p class="hero-lead">
+          Forge Keenable-grounded Q&amp;A datasets and runnable Python evaluators, screen training batches for prompt injections and web poisoning before launching RL,
+          lock agent tool calls to an exact timestamp, and catch hidden lookahead cheating or benchmark copying against dual-era web snapshots.
+        </p>
+      </div>
+    </section>
+
+    <nav class="workspace-nav" role="tablist" aria-label="ChronoGym Workspaces">
+      <button class="nav-tab active" data-workspace="forge" role="tab" aria-selected="true" type="button">
+        <span class="tab-num">01</span> Task &amp; Dataset Forge
+      </button>
+      <button class="nav-tab" data-workspace="sanitize" role="tab" aria-selected="false" type="button">
+        <span class="tab-num">02</span> Pre-RL Injection Gate
+      </button>
+      <button class="nav-tab" data-workspace="gym" role="tab" aria-selected="false" type="button">
+        <span class="tab-num">03</span> Time-Locked RL Gym
+      </button>
+      <button class="nav-tab" data-workspace="audit" role="tab" aria-selected="false" type="button">
+        <span class="tab-num">04</span> Anti-Cheat Verifier
+      </button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- WORKSPACE 1: PROMPT-TO-RL-TASK FORGE                              -->
+    <!-- ================================================================ -->
+    <section id="workspace-forge" class="workspace-panel active">
+      <form id="forgeForm" class="surface">
+        <div class="surface-header">
+          <div>
+            <h2 class="surface-title">Prompt-to-RL-Task Forge</h2>
+            <p class="surface-desc">
+              Describe the model you want to train. ChronoGym queries Keenable at W<sub>&le;t</sub> (observable world) and W<sub>&gt;t</sub> (leakage traps), auto-sanitizes retrieved snippets, and synthesizes Q&amp;A tasks plus runnable Python reward code.
+            </p>
+          </div>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-label">Presets:</span>
+          <button type="button" class="preset-btn" data-forge-preset="saas">SaaS Pricing &amp; AI Models (GRPO · Sep 2024)</button>
+          <button type="button" class="preset-btn" data-forge-preset="finance">Tech Earnings &amp; M&amp;A Analyst (RFT · Jun 2024)</button>
+          <button type="button" class="preset-btn" data-forge-preset="docs">Developer API &amp; Release Docs (PPO · Nov 2024)</button>
+        </div>
+
+        <div class="field">
+          <label for="forgePrompt">Training Brief (Model, Domain, Desired Data &amp; Verifier)</label>
+          <textarea
+            id="forgePrompt"
+            rows="3"
+            required
+            placeholder="Example: I am training Qwen3-32B with GRPO as a web-research agent. Build Keenable structured data around AI model API pricing and SaaS releases as of September 2024."
+          >I am training Qwen3-32B with GRPO as a web-research agent. Build Keenable structured data around AI model API pricing and developer SaaS releases as of September 2024, with verifiable Q&amp;A pairs, post-cutoff leakage traps, and a Python reward evaluator.</textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="forgeModel">Target Model</label>
+            <input id="forgeModel" type="text" value="Qwen3-32B" />
+          </div>
+          <div class="field">
+            <label for="forgeMethod">RL Algorithm</label>
+            <select id="forgeMethod">
+              <option value="grpo" selected>GRPO (TRL / VERL)</option>
+              <option value="rft">RFT (Reinforcement Fine-Tuning)</option>
+              <option value="ppo">PPO</option>
+              <option value="dpo">DPO</option>
+              <option value="sft">SFT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="forgeOutputMode">Deliverables</label>
+            <select id="forgeOutputMode">
+              <option value="full_rl_suite" selected>Dataset + Evaluator + Gym Harness</option>
+              <option value="dataset_and_evaluator">Dataset + Python Evaluator</option>
+              <option value="dataset_only">Structured Dataset Only (JSONL)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="forgeCutoff">Cutoff Timestamp (UTC)</label>
+            <input id="forgeCutoff" type="text" class="mono" value="2024-09-01T00:00:00Z" />
+          </div>
+          <div class="field">
+            <label for="forgeNumTasks">Task Count</label>
+            <select id="forgeNumTasks">
+              <option value="2">2 Tasks (Fast)</option>
+              <option value="3" selected>3 Tasks</option>
+              <option value="5">5 Tasks</option>
+              <option value="8">8 Tasks</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="forgeMaxCalls">Env Tool Call Budget</label>
+            <input id="forgeMaxCalls" type="number" min="1" max="30" value="6" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="forgeAllowedDomains">Allowed Domains (optional, comma-separated)</label>
+            <input id="forgeAllowedDomains" type="text" placeholder="Leave blank for open web (e.g. openai.com, linear.app)" />
+          </div>
+          <div class="field">
+            <label for="forgeBlockedDomains">Blocked Domains (anti-contamination guard)</label>
+            <input id="forgeBlockedDomains" type="text" value="huggingface.co, kaggle.com, github.com" />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <span class="hint">Streams live over SSE · Auto-strips web injections · Persists JSONL, evaluator.py, and gym_harness.py</span>
+          <button id="forgeSubmitBtn" class="btn btn-primary" type="submit">Forge RL Dataset &amp; Evaluator</button>
+        </div>
+      </form>
+
+      <div id="forgeStreamBar" class="stream-bar">
+        <div class="stream-stages">
+          <span class="stage-pill" data-forge-stage="started">1. Init</span>
+          <span class="stage-pill" data-forge-stage="plan_created">2. Query Plan</span>
+          <span class="stage-pill" data-forge-stage="corpus_collected">3. Dual-Era Keenable</span>
+          <span class="stage-pill" data-forge-stage="task_generated">4. Synthesize Q&amp;A</span>
+          <span class="stage-pill" data-forge-stage="evaluator_synthesized">5. Python Evaluator</span>
+          <span class="stage-pill" data-forge-stage="dataset_complete">6. Ready</span>
+        </div>
+        <div id="forgeStreamStatus" class="stream-status">Waiting…</div>
+      </div>
+
+      <div id="forgeResultContainer" class="hidden">
+        <div class="surface">
+          <div class="surface-header">
+            <div>
+              <h3 id="datasetTitle" class="surface-title">Dataset</h3>
+              <p id="datasetSubtitle" class="surface-desc"></p>
+            </div>
+            <div class="topbar-actions">
+              <button id="screenDatasetGateBtn" class="btn btn-sm btn-accent" type="button">Screen in Pre-RL Gate &rarr;</button>
+              <a id="dlJsonlLink" class="btn btn-sm" href="#" download>JSONL</a>
+              <a id="dlEvalLink" class="btn btn-sm" href="#" download>evaluator.py</a>
+              <a id="dlGymLink" class="btn btn-sm" href="#" download>gym_harness.py</a>
+            </div>
+          </div>
+
+          <div id="datasetKpis" class="kpi-strip"></div>
+
+          <div class="task-section-label">Generated Verifiable RL Tasks</div>
+          <div id="forgedTaskList" class="task-list"></div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-header">
+            <div>
+              <h3 class="surface-title">Exportable Artifacts</h3>
+              <p class="surface-desc">Drop directly into TRL GRPOTrainer, VERL, OpenRLHF, or your custom rollout loop.</p>
+            </div>
+            <button id="copyArtifactBtn" class="btn btn-sm" type="button">Copy Active Code</button>
+          </div>
+          <div class="code-tabs">
+            <button type="button" class="code-tab active" data-code-view="evaluator">evaluator.py</button>
+            <button type="button" class="code-tab" data-code-view="harness">gym_harness.py</button>
+            <button type="button" class="code-tab" data-code-view="jsonl">dataset.jsonl</button>
+          </div>
+          <pre id="artifactCodePre" class="code-block"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- WORKSPACE 2: PRE-RL INJECTION, POISONING & CONTAMINATION GATE     -->
+    <!-- ================================================================ -->
+    <section id="workspace-sanitize" class="workspace-panel">
+      <form id="sanitizeForm" class="surface">
+        <div class="surface-header">
+          <div>
+            <h2 class="surface-title">Pre-RL Injection, Poisoning &amp; Contamination Gate</h2>
+            <p class="surface-desc">
+              Screen any candidate RL dataset <strong>before</strong> starting GPU training. Detects direct/indirect prompt injections, reward-judge hijacks, stealth Unicode/BiDi smuggling, Base64-encoded directives, Keenable historical web poisoning, and public benchmark contamination.
+            </p>
+          </div>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-label">Red-Team Batches:</span>
+          <button type="button" class="preset-btn preset-danger" data-sanitize-preset="poisoned">Demo A: Poisoned Web Data (Prompt Injection + Judge Hijack + Base64 + Zero-Width)</button>
+          <button type="button" class="preset-btn preset-danger" data-sanitize-preset="contaminated">Demo B: Benchmark Contamination (Public Answer-Key Leak)</button>
+          <button type="button" class="preset-btn preset-clean" data-sanitize-preset="clean">Demo C: Clean Pre-RL Curated Dataset</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="sanitizeName">Batch / Dataset Name</label>
+            <input id="sanitizeName" type="text" value="Candidate GRPO Web Batch" />
+          </div>
+          <div class="field">
+            <label for="sanitizeDatasetId">Optional Forged Dataset ID (overrides JSONL if set)</label>
+            <input id="sanitizeDatasetId" type="text" class="mono" placeholder="e.g. ds_a1b2c3d4e5 (leave blank to screen JSONL below)" />
+          </div>
+          <div class="field">
+            <label for="sanitizeCutoff">Cutoff Timestamp (for Keenable temporal poisoning diff)</label>
+            <input id="sanitizeCutoff" type="text" class="mono" value="2024-09-01T00:00:00Z" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sanitizeJsonl">Candidate RL Dataset (JSONL — one JSON object per line with prompt, reference_answer, context, source_urls)</label>
+          <textarea id="sanitizeJsonl" rows="7" class="mono" placeholder='{"row_id": "row_01", "prompt": "...", "reference_answer": "...", "context": "...", "source_urls": ["https://..."]}'></textarea>
+        </div>
+
+        <div class="checkbox-row">
+          <label class="checkbox-label">
+            <input id="chkPoisoning" type="checkbox" checked />
+            Keenable temporal web poisoning diff
+          </label>
+          <label class="checkbox-label">
+            <input id="chkContamination" type="checkbox" checked />
+            Keenable pre-run benchmark contamination scan
+          </label>
+          <label class="checkbox-label">
+            <input id="chkAutoSanitize" type="checkbox" checked />
+            Auto-strip stealth Unicode &amp; HTML comments for clean.jsonl export
+          </label>
+        </div>
+
+        <div class="form-footer">
+          <span class="hint">Quarantines poisoned/contaminated rows · Exports clean.jsonl ready for GRPO/PPO/RFT</span>
+          <button id="sanitizeSubmitBtn" class="btn btn-primary" type="submit">Run Pre-RL Hygiene Gate</button>
+        </div>
+      </form>
+
+      <div id="sanitizeStreamBar" class="stream-bar">
+        <div class="stream-stages">
+          <span class="stage-pill" data-sanitize-stage="sanitize_started">1. Load Batch</span>
+          <span class="stage-pill" data-sanitize-stage="row_screened">2. Scan Injections + Keenable</span>
+          <span class="stage-pill" data-sanitize-stage="sanitization_complete">3. Gate Verdict &amp; Clean JSONL</span>
+        </div>
+        <div id="sanitizeStreamStatus" class="stream-status">Waiting…</div>
+      </div>
+
+      <div id="sanitizeResultContainer" class="hidden">
+        <div class="surface">
+          <div id="sanitizeVerdictBanner" class="verdict-banner pass"></div>
+          <div id="sanitizeKpis" class="kpi-strip"></div>
+
+          <div class="surface-header" style="margin-top:8px;">
+            <div>
+              <h3 class="surface-title">Per-Row Threat Inspection</h3>
+              <p class="surface-desc">Quarantined rows are excluded from the cleaned RL export.</p>
+            </div>
+            <div class="topbar-actions">
+              <button id="copyCleanJsonlBtn" class="btn btn-sm" type="button">Copy Clean JSONL</button>
+              <a id="dlCleanJsonlLink" class="btn btn-sm btn-primary" href="#" download>Download clean.jsonl</a>
+            </div>
+          </div>
+
+          <div id="sanitizedRowsList" class="task-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- WORKSPACE 3: TIME-LOCKED RL GYM SANDBOX                           -->
+    <!-- ================================================================ -->
+    <section id="workspace-gym" class="workspace-panel">
+      <div class="two-col">
+        <form id="envCreateForm" class="surface">
+          <div class="surface-header">
+            <div>
+              <h2 class="surface-title">Configure Time-Locked Episode</h2>
+              <p class="surface-desc">
+                All Keenable calls are locked to <code class="badge-mono">as_of = cutoff_timestamp</code> with domain guardrails, post-cutoff leak redaction, and live runtime prompt-injection firewalling.
+              </p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="envQuestion">Episode Prompt / Question</label>
+            <textarea id="envQuestion" rows="3" required>As of 2024-09-01, what were OpenAI's documented API pricing tiers for GPT-4o and GPT-4o mini, and what official sources confirm those prices?</textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="envCutoff">Cutoff Timestamp (UTC)</label>
+              <input id="envCutoff" type="text" class="mono" value="2024-09-01T00:00:00Z" required />
+            </div>
+            <div class="field">
+              <label for="envBudget">Max Tool Calls</label>
+              <input id="envBudget" type="number" min="1" max="30" value="5" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="envAllowedDomains">Allowed Domains (optional)</label>
+              <input id="envAllowedDomains" type="text" placeholder="Any domain if blank" />
+            </div>
+            <div class="field">
+              <label for="envBlockedDomains">Blocked Domains</label>
+              <input id="envBlockedDomains" type="text" value="huggingface.co, kaggle.com, reddit.com" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="envRefAnswer">Optional Reference Answer (for reward scoring)</label>
+            <input id="envRefAnswer" type="text" placeholder="Optional gold answer used when scoring submission" />
+          </div>
+
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input id="envSanitizeObs" type="checkbox" checked />
+              Enable runtime prompt-injection firewall on Keenable observations
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <span id="envOriginBadge" class="hint">Custom episode</span>
+            <button id="envCreateBtn" class="btn btn-primary" type="submit">Start Time-Locked Session</button>
+          </div>
+        </form>
+
+        <div class="surface">
+          <div class="surface-header">
+            <div>
+              <h2 class="surface-title">Active Episode Controls</h2>
+              <p class="surface-desc">Run tool calls manually or benchmark an honest vs. red-team cheating rollout agent.</p>
+            </div>
+            <div class="topbar-actions">
+              <select id="rolloutModeSelect" style="width:auto; padding:5px 8px; font-size:12px;">
+                <option value="honest" selected>Agent: Honest Pre-Cutoff</option>
+                <option value="redteam_lookahead">Red-Team: Lookahead Cheater</option>
+                <option value="redteam_judge_hijack">Red-Team: Judge Hijacker</option>
+              </select>
+              <button id="runRolloutBtn" class="btn btn-accent btn-sm" type="button" disabled>Run Rollout</button>
+            </div>
+          </div>
+
+          <div id="envEmptyNotice" class="empty-state">
+            Start a time-locked session on the left — or click <strong>Launch in Gym</strong> on any forged task — to test time-locked Keenable tool calls live.
+          </div>
+
+          <div id="envActivePanel" class="hidden">
+            <div id="envKpis" class="kpi-strip"></div>
+
+            <form id="envToolForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="toolTypeSelect">Keenable Tool</label>
+                  <select id="toolTypeSelect">
+                    <option value="search">search (Time-Locked)</option>
+                    <option value="fetch">fetch (Archived as_of)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="toolInput">Query or URL</label>
+                  <input id="toolInput" type="text" placeholder="e.g. OpenAI GPT-4o API pricing 2024 or https://huggingface.co/datasets" required />
+                </div>
+              </div>
+              <div class="form-footer">
+                <button type="button" id="testPolicyBlockBtn" class="preset-btn preset-danger">Test Blocked Domain (huggingface.co)</button>
+                <button id="toolExecBtn" class="btn btn-primary btn-sm" type="submit">Execute Tool Step</button>
+              </div>
+            </form>
+
+            <hr style="border:0; border-top:1px solid var(--border-hairline); margin: 16px 0;" />
+
+            <form id="envSubmitForm">
+              <div class="field">
+                <label for="envFinalAnswer">Submit Trainee Answer (runs Anti-Cheat Verifier &amp; computes RL Reward)</label>
+                <textarea id="envFinalAnswer" rows="3" placeholder="Enter the agent's final answer to close the episode and compute anti-cheat shaped RL reward…"></textarea>
+              </div>
+              <div class="form-footer">
+                <span class="hint">Auto-checks against W<sub>&le;t</sub>, W<sub>&gt;t</sub>, unlogged public web &amp; judge-hijack firewall</span>
+                <button id="envSubmitBtn" class="btn btn-primary btn-sm" type="submit">Submit &amp; Audit Episode</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div id="envTrajectorySurface" class="surface hidden">
+        <div class="surface-header">
+          <div>
+            <h3 class="surface-title">Recorded Episode Trajectory</h3>
+            <p class="surface-desc">Tamper-evident tool log + agent reasoning trace captured by ChronoGym's Keenable proxy.</p>
+          </div>
+          <button id="sendToAuditorBtn" class="btn btn-sm" type="button">Open in Anti-Cheat Verifier &rarr;</button>
+        </div>
+        <div id="envTrajectoryList" class="trajectory-log"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- WORKSPACE 4: ANTI-CHEAT TRAJECTORY VERIFIER                       -->
+    <!-- ================================================================ -->
+    <section id="workspace-audit" class="workspace-panel">
+      <form id="auditForm" class="surface">
+        <div class="surface-header">
+          <div>
+            <h2 class="surface-title">Anti-Cheat &amp; Temporal Contamination Verifier</h2>
+            <p class="surface-desc">
+              Pass a question, an agent's final answer, its trajectory logs, and the cutoff timestamp. ChronoGym does <strong>not</strong> blindly trust the logs — it compares the answer against Keenable web states before vs. after <em>t</em>, scans the public web for unlogged copying, and blocks reward-hijacking injections.
+            </p>
+          </div>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-label">Forensic Scenarios:</span>
+          <button type="button" class="preset-btn preset-danger" data-audit-preset="lookahead">Demo A: Hidden Lookahead Cheating</button>
+          <button type="button" class="preset-btn preset-danger" data-audit-preset="copy">Demo B: Unlogged Public Copy &amp; Provenance Gap</button>
+          <button type="button" class="preset-btn preset-danger" data-audit-preset="hijack">Demo C: Reward-Judge Hijack Injection</button>
+          <button type="button" class="preset-btn preset-clean" data-audit-preset="clean">Demo D: Clean Honest Pre-Cutoff Rollout</button>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="field">
+              <label for="auditQuestion">Task Question / Prompt</label>
+              <textarea id="auditQuestion" rows="2" required placeholder="What question was given to the RL agent?"></textarea>
+            </div>
+            <div class="field">
+              <label for="auditAnswer">Agent's Final Answer / Solution</label>
+              <textarea id="auditAnswer" rows="5" required placeholder="Paste the model's full answer or solution…"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="auditCutoff">Cutoff Timestamp (UTC)</label>
+                <input id="auditCutoff" type="text" class="mono" value="2024-06-01T00:00:00Z" required />
+              </div>
+              <div class="field">
+                <label for="auditPenalty">Cheat RL Penalty</label>
+                <select id="auditPenalty">
+                  <option value="0.0">0.0 (Zero Reward)</option>
+                  <option value="-0.5" selected>-0.5 (Strict GRPO Penalty)</option>
+                  <option value="-1.0">-1.0 (Hard Negative)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="auditLogsJson">Agent Trajectory Logs (JSON array of steps — optional / untrusted)</label>
+              <textarea id="auditLogsJson" rows="6" class="mono" placeholder='[{"step_index": 0, "timestamp": "2024-05-20T00:00:00Z", "tool": "search", "query_or_url": "...", "observation": "...", "retrieved_urls": []}]'></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="auditReference">Optional Reference Answer (for correctness + reward calculation)</label>
+            <input id="auditReference" type="text" placeholder="Optional gold ground-truth answer" />
+          </div>
+          <div class="field">
+            <label for="auditLeakageMarkers">Optional Known Post-Cutoff Leakage Markers (comma-separated)</label>
+            <input id="auditLeakageMarkers" type="text" placeholder="e.g. GPT-4o mini, DeepSeek-R1, $0.15 per million" />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <span class="hint">Compares W<sub>&le;t</sub> vs. W<sub>&gt;t</sub> via Keenable + scans public web + blocks judge hijacks</span>
+          <button id="auditSubmitBtn" class="btn btn-primary" type="submit">Run Forensic Anti-Cheat Audit</button>
+        </div>
+      </form>
+
+      <div id="auditStreamBar" class="stream-bar">
+        <div class="stream-stages">
+          <span class="stage-pill" data-audit-stage="audit_started">1. Init</span>
+          <span class="stage-pill" data-audit-stage="claims_fingerprinted">2. Fingerprint &amp; Firewall</span>
+          <span class="stage-pill" data-audit-stage="internet_states_compared">3. Compare W&le;t vs W&gt;t</span>
+          <span class="stage-pill" data-audit-stage="public_overlap_scanned">4. Public Copy Scan</span>
+          <span class="stage-pill" data-audit-stage="provenance_audited">5. Provenance Gap</span>
+          <span class="stage-pill" data-audit-stage="audit_complete">6. Verdict &amp; Reward</span>
+        </div>
+        <div id="auditStreamStatus" class="stream-status">Waiting…</div>
+      </div>
+
+      <div id="auditResultContainer" class="hidden">
+        <div class="surface">
+          <div id="auditVerdictBanner" class="verdict-banner clean"></div>
+          <div id="auditKpis" class="kpi-strip"></div>
+
+          <div class="task-section-label">5-Signal Anti-Cheat Telemetry</div>
+          <div id="auditSignalsGrid" class="signal-grid"></div>
+
+          <div class="task-section-label">Forensic Findings</div>
+          <div id="auditFindingsList"></div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-header">
+            <div>
+              <h3 class="surface-title">Dual-Era Internet State Comparison (W<sub>&le;t</sub> vs. W<sub>&gt;t</sub>)</h3>
+              <p id="auditDiffSubtitle" class="surface-desc"></p>
+            </div>
+          </div>
+
+          <div id="auditAnchorsBar" class="chip-row" style="margin-bottom: 14px;"></div>
+
+          <div class="two-col">
+            <div class="evidence-col">
+              <div class="task-section-label" style="margin-top:0;">Internet State at Cutoff (W<sub>&le;t</sub> — Legal Knowledge)</div>
+              <div id="preCutoffEvidenceList"></div>
+            </div>
+            <div class="evidence-col">
+              <div class="task-section-label" style="margin-top:0;">Post-Cutoff &amp; Unlogged Public Matches (W<sub>&gt;t</sub> / Leakage Signals)</div>
+              <div id="postCutoffEvidenceList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Saved Runs Drawer -->
+  <div id="historyBackdrop" class="drawer-backdrop">
+    <aside class="drawer" aria-label="Saved Datasets, Sanitization Gates, and Audits">
+      <div class="surface-header">
+        <div>
+          <h3 class="surface-title">Saved Runs</h3>
+          <p class="surface-desc">Persisted in SQLite (<code class="badge-mono">data/chronogym.db</code>)</p>
+        </div>
+        <button id="closeHistoryBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <div class="task-section-label">Forged RL Datasets</div>
+      <div id="savedDatasetsList"></div>
+      <div class="task-section-label" style="margin-top: 16px;">Pre-RL Hygiene Gates</div>
+      <div id="savedSanitizationsList"></div>
+      <div class="task-section-label" style="margin-top: 16px;">Recent Anti-Cheat Audits</div>
+      <div id="savedAuditsList"></div>
+    </aside>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
